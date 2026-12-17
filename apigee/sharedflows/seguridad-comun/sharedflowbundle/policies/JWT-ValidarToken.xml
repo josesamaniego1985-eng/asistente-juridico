@@ -1,0 +1,12 @@
+<VerifyJWT name="JWT-ValidarToken">
+  <DisplayName>JWT-ValidarToken</DisplayName>
+  <!-- Token del proveedor de identidad (SSO/OIDC). Issuer y JWKS se leen del KVM del entorno. -->
+  <Algorithm>RS256</Algorithm>
+  <Source>request.header.authorization</Source>
+  <PublicKey>
+    <JWKS uriRef="propertyset.oidc.jwks_uri"/>
+  </PublicKey>
+  <Issuer ref="propertyset.oidc.issuer"/>
+  <Audience ref="propertyset.oidc.audience"/>
+  <TimeAllowance>60s</TimeAllowance>
+</VerifyJWT>

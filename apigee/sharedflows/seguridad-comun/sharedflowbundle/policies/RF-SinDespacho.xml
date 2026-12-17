@@ -1,0 +1,11 @@
+<RaiseFault name="RF-SinDespacho">
+  <DisplayName>RF-SinDespacho</DisplayName>
+  <FaultResponse>
+    <Set>
+      <Payload contentType="application/json">{"error": "El token no indica el despacho"}</Payload>
+      <StatusCode>403</StatusCode>
+      <ReasonPhrase>Forbidden</ReasonPhrase>
+    </Set>
+  </FaultResponse>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</RaiseFault>

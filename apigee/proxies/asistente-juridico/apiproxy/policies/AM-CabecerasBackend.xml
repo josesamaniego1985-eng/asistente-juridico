@@ -1,0 +1,19 @@
+<AssignMessage name="AM-CabecerasBackend">
+  <DisplayName>AM-CabecerasBackend</DisplayName>
+  <!-- El despacho y el usuario salen del JWT validado; lo que mande el cliente se descarta. -->
+  <Remove>
+    <Headers>
+      <Header name="Authorization"/>
+      <Header name="X-Tenant-Id"/>
+      <Header name="X-Usuario"/>
+    </Headers>
+  </Remove>
+  <Set>
+    <Headers>
+      <Header name="X-Tenant-Id">{jwt.JWT-ValidarToken.claim.tenant}</Header>
+      <Header name="X-Usuario">{jwt.JWT-ValidarToken.claim.subject}</Header>
+      <Header name="X-Request-Id">{messageid}</Header>
+    </Headers>
+  </Set>
+  <IgnoreUnresolvedVariables>false</IgnoreUnresolvedVariables>
+</AssignMessage>

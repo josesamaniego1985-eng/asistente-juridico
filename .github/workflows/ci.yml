@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Pruebas con cobertura mínima (90 %)
+        run: python -m pytest --cov --cov-report=term --cov-report=xml
+      - name: Golden set jurídico (modo simulado)
+        run: python -m evaluacion.evaluar --local --minimo 0.9
+
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  apigee:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: npm install -g apigeelint
+      - name: apigeelint (perfil Apigee X)
+        run: |
+          apigeelint -s apigee/proxies/asistente-juridico/apiproxy -f table.js --profile apigeex --maxWarnings 0
+          apigeelint -s apigee/sharedflows/seguridad-comun/sharedflowbundle -f table.js --profile apigeex --maxWarnings 0
+      - name: Cobertura de políticas (100 %)
+        run: |
+          python3 apigee/cobertura_politicas.py apigee/proxies/asistente-juridico/apiproxy --minimo 100
+          python3 apigee/cobertura_politicas.py apigee/sharedflows/seguridad-comun/sharedflowbundle --minimo 100
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=infra init -backend=false
+      - run: terraform -chdir=infra validate
+
+  imagenes:
+    # Construye las dos imágenes y les hace una prueba de humo antes de que nada llegue a un entorno.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir
+        run: |
+          docker build -t api:ci .
+          docker build -t mcp:ci -f Dockerfile.mcp .
+      - name: Humo API
+        run: |
+          docker run -d --name api -p 8000:8080 -e ENTORNO=dev -e MODO=simulado api:ci
+          for i in $(seq 1 20); do curl -fsS localhost:8000/salud && break; sleep 1; done
+          curl -fsS -X POST localhost:8000/v1/consultas -H 'X-Tenant-Id: despacho-demo' \
+            -H 'Content-Type: application/json' -d '{"consulta":"hábeas data"}' | grep -q "art. 135"
+      - name: Humo MCP
+        run: |
+          docker run -d --name mcp -p 8090:8080 mcp:ci
+          pip install -q fastmcp
+          sleep 3 && python scripts/humo_mcp.py http://localhost:8090/mcp

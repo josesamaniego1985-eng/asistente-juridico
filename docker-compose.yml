@@ -1,0 +1,40 @@
+# Entorno local completo: API + LiteLLM + Weaviate + MongoDB + Opik (opcional) + servidor MCP.
+#   cp .env.example .env   (completar claves)
+#   docker compose up -d && python scripts/cargar_normativa.py
+services:
+  api:
+    build: .
+    ports: ["8000:8080"]
+    env_file: .env
+    environment:
+      MODO: real
+      LITELLM_URL: http://litellm:4000
+      WEAVIATE_URL: http://weaviate:8080
+      MONGODB_URI: mongodb://mongo:27017
+    depends_on: [litellm, weaviate, mongo]
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes: ["./litellm/config.yaml:/app/config.yaml:ro"]
+    env_file: .env
+    ports: ["4000:4000"]
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.32.0
+    environment:
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none
+      CLUSTER_HOSTNAME: nodo1
+    ports: ["8080:8080", "50051:50051"]
+    volumes: [weaviate:/var/lib/weaviate]
+  mongo:
+    image: mongo:8
+    ports: ["27017:27017"]
+    volumes: [mongo:/data/db]
+  mcp:
+    build: { context: ., dockerfile: Dockerfile.mcp }
+    environment: { MCP_BACKEND: memoria }
+    ports: ["8090:8080"]
+volumes:
+  weaviate: {}
+  mongo: {}

@@ -1,0 +1,58 @@
+{
+  "norma": "Constitución Nacional de la República del Paraguay (1992)",
+  "norma_corta": "Constitución Nacional",
+  "fuente_url": "https://www.bacn.gov.py/leyes-paraguayas/9580/constitucion-nacional",
+  "aviso": "Fichas de resumen para la demo, preparadas el 17/12/2026 a partir de la BACN. No son el texto oficial: verificar siempre en la fuente.",
+  "articulos": [
+    {
+      "articulo": "16",
+      "titulo": "De la defensa en juicio",
+      "texto": "La defensa en juicio de las personas y de sus derechos es inviolable. Toda persona tiene derecho a ser juzgada por tribunales y jueces competentes, independientes e imparciales."
+    },
+    {
+      "articulo": "17",
+      "titulo": "De los derechos procesales",
+      "texto": "En el proceso penal, o en cualquier otro del cual pudiera derivarse pena o sanción, toda persona tiene garantías como la presunción de inocencia, el juicio público, la defensa técnica y la prohibición de ser juzgada más de una vez por el mismo hecho."
+    },
+    {
+      "articulo": "33",
+      "titulo": "Del derecho a la intimidad",
+      "texto": "La intimidad personal y familiar, así como el respeto a la vida privada, son inviolables. Se garantiza la protección de la dignidad y de la imagen privada de las personas."
+    },
+    {
+      "articulo": "36",
+      "titulo": "Del derecho a la inviolabilidad del patrimonio documental y la comunicación privada",
+      "texto": "La correspondencia y las comunicaciones privadas son inviolables. Solo pueden ser examinadas por orden judicial, en los casos previstos por la ley."
+    },
+    {
+      "articulo": "40",
+      "titulo": "Del derecho a peticionar a las autoridades",
+      "texto": "Toda persona puede peticionar a las autoridades por escrito, y estas deben responder dentro del plazo legal. Se reputará denegada toda petición que no obtuviese respuesta en dicho plazo."
+    },
+    {
+      "articulo": "131",
+      "titulo": "De las garantías",
+      "texto": "Las garantías del capítulo sirven para hacer efectivos los derechos consagrados en la Constitución y serán reglamentadas por la ley."
+    },
+    {
+      "articulo": "132",
+      "titulo": "De la inconstitucionalidad",
+      "texto": "La Corte Suprema de Justicia tiene facultad para declarar la inconstitucionalidad de las normas jurídicas y de las resoluciones judiciales."
+    },
+    {
+      "articulo": "133",
+      "titulo": "Del hábeas corpus",
+      "texto": "Garantía contra las privaciones ilegales de la libertad, en tres modalidades: preventivo, reparador y genérico."
+    },
+    {
+      "articulo": "134",
+      "titulo": "Del amparo",
+      "texto": "Quien se considere lesionado gravemente en sus derechos constitucionales por un acto u omisión manifiestamente ilegítimo puede promover amparo ante el magistrado competente, cuando no exista otra vía ordinaria idónea por la urgencia del caso."
+    },
+    {
+      "articulo": "135",
+      "titulo": "Del hábeas data",
+      "texto": "Toda persona puede acceder a la información y a los datos sobre sí misma que obren en registros oficiales o privados de carácter público, y solicitar su actualización, rectificación o destrucción si fuesen erróneos o afectaran ilegítimamente sus derechos."
+    }
+  ]
+}

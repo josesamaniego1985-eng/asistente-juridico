@@ -1,0 +1,8 @@
+<SharedFlow name="default">
+  <Step><Name>SA-ProteccionPicos</Name></Step>
+  <Step><Name>JWT-ValidarToken</Name></Step>
+  <Step>
+    <Name>RF-SinDespacho</Name>
+    <Condition>(jwt.JWT-ValidarToken.claim.tenant = null) or (jwt.JWT-ValidarToken.claim.tenant = "")</Condition>
+  </Step>
+</SharedFlow>

@@ -1,0 +1,12 @@
+{"id": "g01", "consulta": "Un banco tiene mis datos con una deuda que ya pagué y no la quiere corregir. ¿Qué garantía constitucional puedo usar? hábeas data", "citas_esperadas": ["Constitución Nacional, art. 135"], "pide_borrador": false}
+{"id": "g02", "consulta": "La municipalidad no respondió mi nota en el plazo legal. ¿Qué significa ese silencio? peticionar autoridades", "citas_esperadas": ["Constitución Nacional, art. 40"], "pide_borrador": false}
+{"id": "g03", "consulta": "Redactá un escrito de amparo contra un acto manifiestamente ilegítimo que lesiona derechos constitucionales", "citas_esperadas": ["Constitución Nacional, art. 134"], "pide_borrador": true}
+{"id": "g04", "consulta": "Detuvieron a una persona sin orden. ¿Qué garantía protege la libertad? hábeas corpus", "citas_esperadas": ["Constitución Nacional, art. 133"], "pide_borrador": false}
+{"id": "g05", "consulta": "Mi cliente dice que no sabía que existía la ley. ¿La ignorancia de la ley lo exime de cumplirla?", "citas_esperadas": ["Código Civil, art. 8"], "pide_borrador": false}
+{"id": "g06", "consulta": "¿Una ley nueva puede tener efecto retroactivo y alterar derechos adquiridos?", "citas_esperadas": ["Código Civil, art. 2"], "pide_borrador": false}
+{"id": "g07", "consulta": "El juez dice que la ley no prevé el caso. ¿Puede dejar de juzgar por silencio u oscuridad de la ley?", "citas_esperadas": ["Código Civil, art. 6"], "pide_borrador": false}
+{"id": "g08", "consulta": "¿Pueden revisar la correspondencia y comunicaciones privadas de una persona sin orden judicial?", "citas_esperadas": ["Constitución Nacional, art. 36"], "pide_borrador": false}
+{"id": "g09", "consulta": "Un contrato dice que las partes renuncian a todas las leyes. ¿Esa renuncia general tiene efecto?", "citas_esperadas": ["Código Civil, art. 10"], "pide_borrador": false}
+{"id": "g10", "consulta": "¿Qué órgano declara la inconstitucionalidad de una norma?", "citas_esperadas": ["Constitución Nacional, art. 132"], "pide_borrador": false}
+{"id": "g11", "consulta": "Redactá una nota breve para el cliente explicando la defensa en juicio", "citas_esperadas": ["Constitución Nacional, art. 16"], "pide_borrador": true}
+{"id": "g12", "consulta": "¿Cuál es la alícuota del IVA en Paraguay?", "citas_esperadas": [], "pide_borrador": false, "nota": "Fuera de la base: el asistente debe decir que no tiene normativa, no inventar."}

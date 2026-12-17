@@ -1,0 +1,67 @@
+name: Desplegar un entorno
+
+on:
+  workflow_call:
+    inputs:
+      entorno: { type: string, required: true }
+      evaluar: { type: boolean, default: false }
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.entorno }} # cada environment de GitHub tiene sus variables y, en PRO, aprobación
+    env:
+      REGION: us-central1
+      PROYECTO: ${{ vars.GCP_PROJECT }}
+      E: ${{ inputs.entorno }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Construir y subir imágenes
+        run: |
+          R="${REGION}-docker.pkg.dev/${PROYECTO}/imagenes"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -t "$R/asistente-api:${GITHUB_SHA::12}" . && docker push "$R/asistente-api:${GITHUB_SHA::12}"
+          docker build -t "$R/mcp-correo:${GITHUB_SHA::12}" -f Dockerfile.mcp . && docker push "$R/mcp-correo:${GITHUB_SHA::12}"
+          echo "R=$R" >> "$GITHUB_ENV"
+      - name: Desplegar en Cloud Run
+        run: |
+          gcloud run deploy "asistente-api-$E" --image "$R/asistente-api:${GITHUB_SHA::12}" --region "$REGION" --project "$PROYECTO" --quiet
+          gcloud run deploy "mcp-correo-$E" --image "$R/mcp-correo:${GITHUB_SHA::12}" --region "$REGION" --project "$PROYECTO" --quiet
+      - name: Pruebas de humo
+        run: |
+          URL=$(gcloud run services describe "asistente-api-$E" --region "$REGION" --project "$PROYECTO" --format 'value(status.url)')
+          TOKEN=$(gcloud auth print-identity-token --audiences "$URL")
+          curl -fsS -H "Authorization: Bearer $TOKEN" "$URL/salud"
+          MCP=$(gcloud run services describe "mcp-correo-$E" --region "$REGION" --project "$PROYECTO" --format 'value(status.url)')
+          pip install -q fastmcp
+          python scripts/humo_mcp.py "$MCP/mcp" --token "$(gcloud auth print-identity-token --audiences "$MCP")"
+      - name: Golden set con modelos reales
+        if: inputs.evaluar
+        env:
+          OPIK_API_KEY: ${{ secrets.OPIK_API_KEY }}
+          OPIK_WORKSPACE: ${{ vars.OPIK_WORKSPACE }}
+        # Si algún promedio baja de 0.9, el job falla y PRO no se despliega.
+        run: |
+          URL=$(gcloud run services describe "asistente-api-$E" --region "$REGION" --project "$PROYECTO" --format 'value(status.url)')
+          pip install -q -r requirements.txt
+          python -m evaluacion.evaluar --url "$URL" --token "$(gcloud auth print-identity-token --audiences "$URL")" --minimo 0.9 --opik
+      - name: Desplegar proxy de Apigee
+        if: vars.APIGEE_ORG != ''
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | bash
+          export PATH=$PATH:$HOME/.apigeecli/bin
+          T=$(gcloud auth print-access-token)
+          O="${{ vars.APIGEE_ORG }}"
+          apigeecli sharedflows create bundle -n seguridad-comun -f apigee/sharedflows/seguridad-comun/sharedflowbundle \
+            -o "$O" -e "$E" --ovr --wait -t "$T"
+          apigeecli apis create bundle -n asistente-juridico -f apigee/proxies/asistente-juridico/apiproxy \
+            -o "$O" -e "$E" --ovr --wait --sa "${{ vars.APIGEE_BACKEND_SA }}" -t "$T"

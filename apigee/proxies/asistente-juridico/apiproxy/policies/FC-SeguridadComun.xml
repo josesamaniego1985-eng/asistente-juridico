@@ -1,0 +1,4 @@
+<FlowCallout name="FC-SeguridadComun">
+  <DisplayName>FC-SeguridadComun</DisplayName>
+  <SharedFlowBundle>seguridad-comun</SharedFlowBundle>
+</FlowCallout>

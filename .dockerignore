@@ -1,0 +1,8 @@
+.git
+.github
+tests
+evaluacion
+infra
+apigee
+.env
+__pycache__

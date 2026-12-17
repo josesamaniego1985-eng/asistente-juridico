@@ -1,0 +1,12 @@
+<KeyValueMapOperations name="KVM-LeerConfiguracion" mapIdentifier="asistente-juridico-config">
+  <DisplayName>KVM-LeerConfiguracion</DisplayName>
+  <!-- Cuota mensual por plan del despacho, distinta en cada entorno. KVM cifrado de entorno. -->
+  <Scope>environment</Scope>
+  <ExpiryTimeInSecs>300</ExpiryTimeInSecs>
+  <Get assignTo="private.cuota_mensual">
+    <Key>
+      <Parameter>cuota_plan_</Parameter>
+      <Parameter ref="jwt.JWT-ValidarToken.claim.plan"/>
+    </Key>
+  </Get>
+</KeyValueMapOperations>

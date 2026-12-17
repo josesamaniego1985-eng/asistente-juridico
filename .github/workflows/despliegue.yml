@@ -1,0 +1,36 @@
+name: Despliegue
+
+# main -> DEV automático.  Release publicada -> PRE, golden set con modelos reales, y PRO con
+# aprobación manual (environment "pro" con revisores obligatorios en GitHub).
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation: sin claves JSON
+
+env:
+  REGION: us-central1
+
+jobs:
+  dev:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/desplegar-entorno.yml
+    with: { entorno: dev }
+    secrets: inherit
+
+  pre:
+    if: github.event_name == 'release'
+    uses: ./.github/workflows/desplegar-entorno.yml
+    with: { entorno: pre, evaluar: true }
+    secrets: inherit
+
+  pro:
+    if: github.event_name == 'release'
+    needs: pre
+    uses: ./.github/workflows/desplegar-entorno.yml
+    with: { entorno: pro }
+    secrets: inherit

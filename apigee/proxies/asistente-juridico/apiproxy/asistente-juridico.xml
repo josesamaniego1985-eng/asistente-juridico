@@ -1,0 +1,4 @@
+<APIProxy name="asistente-juridico">
+  <DisplayName>Asistente jurídico</DisplayName>
+  <Description>API del asistente jurídico para despachos: JWT (OIDC), cuota por despacho y streaming SSE hacia Cloud Run.</Description>
+</APIProxy>

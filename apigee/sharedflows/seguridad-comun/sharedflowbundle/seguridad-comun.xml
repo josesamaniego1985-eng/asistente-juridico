@@ -1,0 +1,4 @@
+<SharedFlowBundle name="seguridad-comun">
+  <DisplayName>seguridad-comun</DisplayName>
+  <Description>Seguridad común a todas las APIs: picos, JWT del proveedor OIDC y claim de despacho obligatorio.</Description>
+</SharedFlowBundle>

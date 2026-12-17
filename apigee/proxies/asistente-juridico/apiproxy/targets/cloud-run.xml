@@ -1,0 +1,31 @@
+<TargetEndpoint name="cloud-run">
+  <!-- SSE: los eventos pasan de a uno al cliente, sin esperar la respuesta completa.
+       https://cloud.google.com/apigee/docs/api-platform/develop/server-sent-events -->
+  <EventFlow name="EventFlow" content-type="text/event-stream">
+    <Response/>
+  </EventFlow>
+  <PreFlow name="PreFlow">
+    <Request/>
+    <Response/>
+  </PreFlow>
+  <PostFlow name="PostFlow">
+    <Request/>
+    <Response/>
+  </PostFlow>
+  <HTTPTargetConnection>
+    <!-- Cloud Run es privado: Apigee se autentica con un ID token de su cuenta de servicio. -->
+    <Authentication>
+      <GoogleIDToken>
+        <Audience useTargetUrl="true"/>
+      </GoogleIDToken>
+    </Authentication>
+    <!-- Target Server por entorno: DEV, PRE y PRO apuntan a su propio servicio de Cloud Run. -->
+    <LoadBalancer>
+      <Server name="asistente-juridico-backend"/>
+    </LoadBalancer>
+    <Path>/v1</Path>
+    <Properties>
+      <Property name="io.timeout.millis">120000</Property>
+    </Properties>
+  </HTTPTargetConnection>
+</TargetEndpoint>

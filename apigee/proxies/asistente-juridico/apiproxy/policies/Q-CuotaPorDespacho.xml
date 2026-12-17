@@ -1,0 +1,11 @@
+<Quota name="Q-CuotaPorDespacho" type="calendar">
+  <DisplayName>Q-CuotaPorDespacho</DisplayName>
+  <!-- La cuota se cuenta por despacho (claim "tenant" del JWT), no por usuario. -->
+  <Identifier ref="jwt.JWT-ValidarToken.claim.tenant"/>
+  <Allow count="2000" countRef="private.cuota_mensual"/>
+  <Interval>1</Interval>
+  <TimeUnit>month</TimeUnit>
+  <StartTime>2026-01-01 00:00:00</StartTime>
+  <Distributed>true</Distributed>
+  <Synchronous>false</Synchronous>
+</Quota>

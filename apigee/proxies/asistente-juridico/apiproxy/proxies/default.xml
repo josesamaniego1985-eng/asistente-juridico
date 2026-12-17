@@ -1,0 +1,41 @@
+<ProxyEndpoint name="default">
+  <PreFlow name="PreFlow">
+    <Request>
+      <Step><Name>FC-SeguridadComun</Name></Step>
+      <Step><Name>KVM-LeerConfiguracion</Name></Step>
+      <Step><Name>Q-CuotaPorDespacho</Name></Step>
+    </Request>
+    <Response/>
+  </PreFlow>
+  <Flows>
+    <Flow name="consultas">
+      <Condition>(proxy.pathsuffix MatchesPath "/consultas") and (request.verb = "POST")</Condition>
+      <Request><Step><Name>AM-CabecerasBackend</Name></Step></Request>
+      <Response/>
+    </Flow>
+    <Flow name="consultas-stream">
+      <Condition>(proxy.pathsuffix MatchesPath "/consultas/stream") and (request.verb = "POST")</Condition>
+      <Request><Step><Name>AM-CabecerasBackend</Name></Step></Request>
+      <Response/>
+    </Flow>
+    <Flow name="conversaciones">
+      <Condition>(proxy.pathsuffix MatchesPath "/conversaciones/*") and (request.verb = "GET")</Condition>
+      <Request><Step><Name>AM-CabecerasBackend</Name></Step></Request>
+      <Response/>
+    </Flow>
+    <Flow name="no-encontrado">
+      <Request><Step><Name>RF-NoEncontrado</Name></Step></Request>
+      <Response/>
+    </Flow>
+  </Flows>
+  <PostFlow name="PostFlow">
+    <Request/>
+    <Response/>
+  </PostFlow>
+  <HTTPProxyConnection>
+    <BasePath>/juridico/v1</BasePath>
+  </HTTPProxyConnection>
+  <RouteRule name="cloud-run">
+    <TargetEndpoint>cloud-run</TargetEndpoint>
+  </RouteRule>
+</ProxyEndpoint>

@@ -1,0 +1,20 @@
+name: Release
+
+# Conventional Commits -> release-please abre/actualiza el PR de versión con el CHANGELOG.
+# Al fusionarlo se crea el tag vX.Y.Z y la release, que dispara el despliegue a PRE.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

@@ -1,0 +1,10 @@
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MCP_TRANSPORTE=http
+WORKDIR /srv
+COPY requirements-mcp.txt .
+RUN pip install --no-cache-dir -r requirements-mcp.txt
+COPY mcp_server ./mcp_server
+RUN useradd --uid 10001 app
+USER app
+ENV PORT=8080
+CMD ["python", "-m", "mcp_server.servidor"]

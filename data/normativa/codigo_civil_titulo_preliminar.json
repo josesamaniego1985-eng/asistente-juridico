@@ -1,0 +1,58 @@
+{
+  "norma": "Código Civil paraguayo (Ley N° 1183/1985), Título Preliminar",
+  "norma_corta": "Código Civil",
+  "fuente_url": "https://www.bacn.gov.py/leyes-paraguayas/5293/texto",
+  "aviso": "Fichas de resumen para la demo, preparadas el 17/12/2026 a partir de la BACN. No son el texto oficial: verificar siempre en la fuente.",
+  "articulos": [
+    {
+      "articulo": "1",
+      "titulo": "Obligatoriedad de las leyes",
+      "texto": "Las leyes son obligatorias en todo el territorio de la República desde el día siguiente al de su publicación, o desde el día que ellas determinen."
+    },
+    {
+      "articulo": "2",
+      "titulo": "Irretroactividad",
+      "texto": "Las leyes disponen para el futuro, no tienen efecto retroactivo, ni pueden alterar los derechos adquiridos."
+    },
+    {
+      "articulo": "4",
+      "titulo": "Leyes interpretativas",
+      "texto": "Las leyes interpretativas no tienen efecto respecto a los casos ya juzgados."
+    },
+    {
+      "articulo": "6",
+      "titulo": "Deber de juzgar",
+      "texto": "Los jueces no pueden dejar de juzgar en caso de silencio, oscuridad o insuficiencia de las leyes. Si una cuestión no puede resolverse por la ley, se atiende a casos análogos y, en su defecto, a los principios generales del derecho."
+    },
+    {
+      "articulo": "7",
+      "titulo": "Derogación y costumbre",
+      "texto": "Las leyes no pueden ser derogadas en todo o parte sino por otras leyes. El uso o la costumbre no crean derechos sino cuando las leyes se refieren a ellos."
+    },
+    {
+      "articulo": "8",
+      "titulo": "Ignorancia de la ley",
+      "texto": "La ignorancia de la ley no exime de su cumplimiento, salvo que la excepción esté expresamente autorizada por la ley."
+    },
+    {
+      "articulo": "9",
+      "titulo": "Orden público",
+      "texto": "Los actos jurídicos no pueden dejar sin efecto las leyes en cuya observancia están interesados el orden público o las buenas costumbres."
+    },
+    {
+      "articulo": "10",
+      "titulo": "Renuncia de las leyes",
+      "texto": "La renuncia general de las leyes no produce efecto alguno. Pueden renunciarse los derechos conferidos en interés individual, si la renuncia no está prohibida."
+    },
+    {
+      "articulo": "15",
+      "titulo": "Igualdad de capacidad",
+      "texto": "La capacidad de derecho y de hecho es igual para el hombre y la mujer, salvo las limitaciones expresas de la ley."
+    },
+    {
+      "articulo": "22",
+      "titulo": "Aplicación de leyes extranjeras",
+      "texto": "Los jueces aplican de oficio las leyes extranjeras, salvo que se opongan al orden público o a las buenas costumbres. No se aplicarán cuando las normas de este Código sean más favorables a la validez de los actos."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Gateway LiteLLM: la app pide alias; acá se decide proveedor, fallback, cuotas y trazas.
+# Ajustar los nombres de modelo a los vigentes de cada proveedor antes de desplegar.
+model_list:
+  - model_name: juridico-principal          # redacción y respuesta: calidad
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: juridico-principal-respaldo
+    litellm_params:
+      model: vertex_ai/gemini-2.5-pro
+      vertex_project: os.environ/GOOGLE_CLOUD_PROJECT
+      vertex_location: us-central1
+  - model_name: juridico-rapido             # supervisor: barato y rápido
+    litellm_params:
+      model: vertex_ai/gemini-2.5-flash
+      vertex_project: os.environ/GOOGLE_CLOUD_PROJECT
+      vertex_location: us-central1
+  - model_name: juridico-rapido-respaldo
+    litellm_params:
+      model: openai/gpt-4.1-mini
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: embeddings
+    litellm_params:
+      model: vertex_ai/text-multilingual-embedding-002
+      vertex_project: os.environ/GOOGLE_CLOUD_PROJECT
+      vertex_location: us-central1
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 60
+  fallbacks:
+    - juridico-principal: [juridico-principal-respaldo]
+    - juridico-rapido: [juridico-rapido-respaldo]
+
+litellm_settings:
+  success_callback: ["opik"]   # cada llamada al modelo queda trazada en Opik
+  failure_callback: ["opik"]
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

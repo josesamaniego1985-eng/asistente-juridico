@@ -1,0 +1,6 @@
+title = "asistente-juridico"
+[extend]
+useDefault = true
+[allowlist]
+description = "Valores de ejemplo"
+paths = ['''\.env\.example''']
