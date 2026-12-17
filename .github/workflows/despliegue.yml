@@ -2,6 +2,7 @@ name: Despliegue
 
 # main -> DEV automático.  Release publicada -> PRE, golden set con modelos reales, y PRO con
 # aprobación manual (environment "pro" con revisores obligatorios en GitHub).
+# Se activa cuando existe la variable de repositorio DESPLIEGUE_ACTIVO=true (ver GUIA-DESPLIEGUE.md).
 on:
   push:
     branches: [main]
@@ -17,19 +18,19 @@ env:
 
 jobs:
   dev:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && vars.DESPLIEGUE_ACTIVO == 'true'
     uses: ./.github/workflows/desplegar-entorno.yml
     with: { entorno: dev }
     secrets: inherit
 
   pre:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' && vars.DESPLIEGUE_ACTIVO == 'true'
     uses: ./.github/workflows/desplegar-entorno.yml
     with: { entorno: pre, evaluar: true }
     secrets: inherit
 
   pro:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' && vars.DESPLIEGUE_ACTIVO == 'true'
     needs: pre
     uses: ./.github/workflows/desplegar-entorno.yml
     with: { entorno: pro }

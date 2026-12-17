@@ -20,7 +20,9 @@
 ## 3. GitHub
 1. Crear los environments `dev`, `pre` y `pro`; en `pro`, revisores obligatorios.
 2. En cada uno, variables `GCP_PROJECT`, `GCP_WIF_PROVIDER` y `GCP_DEPLOY_SA` (salen de `terraform output`).
-3. Commits con Conventional Commits (`feat:`, `fix:`, `chore:`). release-please abre el PR de versión; al fusionarlo se publica la release y se despliega PRE y luego PRO.
+3. Crear la variable de repositorio `DESPLIEGUE_ACTIVO=true` (hasta entonces el despliegue no corre).
+4. Activar en Settings > Actions > General: "Allow GitHub Actions to create and approve pull requests" (lo necesita release-please).
+5. Commits con Conventional Commits (`feat:`, `fix:`, `chore:`). release-please abre el PR de versión; al fusionarlo se publica la release y se despliega PRE y luego PRO.
 
 ## 4. Apigee X (opcional, tiene costo)
 1. Evaluación gratuita de 60 días: https://cloud.google.com/apigee/docs/api-platform/get-started/eval-orgs

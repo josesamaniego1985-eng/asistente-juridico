@@ -1,5 +1,7 @@
 # Asistente jurídico con IA (demo de portafolio)
 
+[![CI](https://github.com/josesamaniego1985-eng/asistente-juridico/actions/workflows/ci.yml/badge.svg)](https://github.com/josesamaniego1985-eng/asistente-juridico/actions/workflows/ci.yml)
+
 Asistente para despachos de abogados de Paraguay: responde consultas citando norma y artículo,
 redacta borradores de escritos y agenda vencimientos procesales. Construido de punta a punta
 como lo pide un puesto de **Backend de IA y Plataforma Cloud**.
