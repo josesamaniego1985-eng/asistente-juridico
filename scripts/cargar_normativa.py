@@ -14,10 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import weaviate  # noqa: E402
 from weaviate.classes.config import Configure, DataType, Property  # noqa: E402
 from weaviate.classes.tenants import Tenant  # noqa: E402
 
+from app.dependencias import conectar_weaviate  # noqa: E402
 from app.llm import LiteLLMGateway  # noqa: E402
 from app.retriever import CARPETA_NORMATIVA, COLECCION, TENANT_PUBLICO, cargar_fichas  # noqa: E402
 
@@ -29,7 +29,8 @@ def main() -> None:
     args = ap.parse_args()
 
     gw = LiteLLMGateway(os.getenv("LITELLM_URL", "http://localhost:4000"), os.getenv("LITELLM_API_KEY", ""))
-    with weaviate.connect_to_local() as cliente:
+    url = os.getenv("WEAVIATE_URL", "http://localhost:8080")
+    with conectar_weaviate(url, os.getenv("WEAVIATE_API_KEY", "")) as cliente:
         if not cliente.collections.exists(COLECCION):
             cliente.collections.create(
                 COLECCION,

@@ -54,3 +54,9 @@ variable "imagen_inicial" {
   type    = string
   default = "us-docker.pkg.dev/cloudrun/container/hello"
 }
+
+variable "opik_workspace" {
+  description = "Workspace de Opik (Comet) donde quedan trazas y experimentos"
+  type        = string
+  default     = ""
+}

@@ -7,15 +7,39 @@
 4. Probar: `curl -N -X POST localhost:8000/v1/consultas/stream -H 'X-Tenant-Id: despacho-demo' -H 'Content-Type: application/json' -d '{"consulta":"hábeas data"}'`
 5. Opik: crear cuenta gratuita en comet.com/opik, poner `OPIK_API_KEY`, `OPIK_WORKSPACE` y `OPIK_ACTIVO=true`. Luego `python -m evaluacion.evaluar --opik`.
 
-## 2. Google Cloud (un proyecto por entorno)
-1. Crear los proyectos `...-dev`, `...-pre`, `...-pro` con facturación y un bucket para el estado de Terraform.
-2. Completar `infra/entornos/<entorno>.tfvars`.
-3. `cd infra && terraform init -backend-config="bucket=MI-BUCKET" -backend-config="prefix=asistente-juridico/dev"`
-4. `terraform apply -var-file=entornos/dev.tfvars`
-5. Cargar los secretos externos (una vez por entorno):
-   `printf '%s' "VALOR" | gcloud secrets versions add anthropic-api-key --data-file=-` (igual para `openai-api-key`, `mongodb-uri`, `weaviate-api-key`, `opik-api-key`).
-6. Desplegar la imagen oficial de LiteLLM en `litellm-<entorno>` con `litellm/config.yaml` (montado como secreto o en una imagen propia).
-7. MongoDB Atlas (plan gratuito M0) y Weaviate Cloud (sandbox gratuito) sirven para DEV y PRE.
+## 2. Google Cloud, entorno DEV desde Cloud Shell (sin instalar nada)
+1. Cuentas gratuitas: Google Cloud (crédito de prueba), MongoDB Atlas (M0; en Network Access permitir 0.0.0.0/0 para la demo), Weaviate Cloud (Sandbox) y, opcional, Opik.
+2. En la consola de Google Cloud crear el proyecto y abrir Cloud Shell (ícono `>_`).
+3. `git clone https://github.com/josesamaniego1985-eng/asistente-juridico && cd asistente-juridico`
+4. Bucket para el estado: `gcloud storage buckets create gs://PROYECTO-tfstate --location=us-central1`
+5. Editar `infra/entornos/dev.tfvars` (proyecto, weaviate_url y, si hay, opik_workspace).
+6. Primero los secretos:
+   ```
+   cd infra
+   terraform init -backend-config="bucket=PROYECTO-tfstate" -backend-config="prefix=asistente-juridico/dev"
+   terraform apply -var-file=entornos/dev.tfvars -target=google_secret_manager_secret.externos -target=google_secret_manager_secret_version.litellm_master_key -target=google_artifact_registry_repository.imagenes
+   ```
+7. Cargar los valores (pega el valor y Enter, después Ctrl+D):
+   `for s in anthropic-api-key openai-api-key mongodb-uri weaviate-api-key opik-api-key; do echo "== $s"; gcloud secrets versions add $s --data-file=-; done`
+   Si no tenés clave de OpenAI u Opik, escribí `sin-clave`.
+8. Todo lo demás: `terraform apply -var-file=entornos/dev.tfvars` y `cd ..`
+9. Imágenes y despliegue: `bash scripts/desplegar_dev.sh PROYECTO` (al final muestra `/salud` en verde).
+10. Cargar la normativa en Weaviate:
+   ```
+   pip install -r requirements.txt
+   export WEAVIATE_URL=... WEAVIATE_API_KEY=... LITELLM_URL=$(gcloud run services describe litellm-dev --region us-central1 --format 'value(status.url)')
+   export LITELLM_API_KEY=$(gcloud secrets versions access latest --secret litellm-master-key)
+   python scripts/cargar_normativa.py
+   ```
+11. Probar con streaming:
+   ```
+   URL=$(gcloud run services describe asistente-api-dev --region us-central1 --format 'value(status.url)')
+   curl -N -X POST "$URL/v1/consultas/stream" -H "Authorization: Bearer $(gcloud auth print-identity-token)" \
+     -H 'X-Tenant-Id: despacho-demo' -H 'Content-Type: application/json' -d '{"consulta":"¿Qué garantía protege mis datos en un registro?"}'
+   ```
+12. Golden set contra lo desplegado: `python -m evaluacion.evaluar --url "$URL" --token "$(gcloud auth print-identity-token)" --minimo 0.9`
+
+PRE y PRO se repiten con su propio proyecto y tfvars. Los nombres de modelos de `litellm/config.yaml` se ajustan a los vigentes de cada proveedor.
 
 ## 3. GitHub
 1. Crear los environments `dev`, `pre` y `pro`; en `pro`, revisores obligatorios.

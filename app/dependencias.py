@@ -9,6 +9,28 @@ from app.prompts import cargar_prompts
 from app.retriever import RetrieverMemoria, RetrieverWeaviate
 
 
+def conectar_weaviate(url: str, api_key: str = ""):
+    """Weaviate Cloud (URL *.weaviate.cloud con clave) o una instancia propia (docker compose)."""
+    from urllib.parse import urlparse
+
+    import weaviate
+
+    auth = weaviate.auth.AuthApiKey(api_key) if api_key else None
+    u = urlparse(url)
+    if u.hostname and u.hostname.endswith("weaviate.cloud"):
+        return weaviate.connect_to_weaviate_cloud(cluster_url=url, auth_credentials=auth)
+    seguro = u.scheme == "https"
+    return weaviate.connect_to_custom(
+        http_host=u.hostname,
+        http_port=u.port or (443 if seguro else 80),
+        http_secure=seguro,
+        grpc_host=u.hostname,
+        grpc_port=50051,
+        grpc_secure=seguro,
+        auth_credentials=auth,
+    )
+
+
 def crear_dependencias(cfg: Config) -> tuple[Dependencias, object, list]:
     """Devuelve (dependencias, checkpointer, recursos_a_cerrar)."""
     prompts = cargar_prompts(cfg.entorno)
@@ -18,21 +40,11 @@ def crear_dependencias(cfg: Config) -> tuple[Dependencias, object, list]:
         dep = Dependencias(GatewaySimulado(), RetrieverMemoria(), prompts, max_pasos=cfg.max_pasos)
         return dep, InMemorySaver(), []
 
-    import weaviate
     from langgraph.checkpoint.mongodb import MongoDBSaver
     from pymongo import MongoClient
 
     gateway = LiteLLMGateway(cfg.litellm_url, cfg.litellm_api_key)
-    auth = weaviate.auth.AuthApiKey(cfg.weaviate_api_key) if cfg.weaviate_api_key else None
-    cliente_weaviate = weaviate.connect_to_custom(
-        http_host=cfg.weaviate_url.split("://")[-1].split(":")[0],
-        http_port=int(cfg.weaviate_url.rsplit(":", 1)[-1]) if cfg.weaviate_url.count(":") == 2 else 443,
-        http_secure=cfg.weaviate_url.startswith("https"),
-        grpc_host=cfg.weaviate_url.split("://")[-1].split(":")[0],
-        grpc_port=50051,
-        grpc_secure=cfg.weaviate_url.startswith("https"),
-        auth_credentials=auth,
-    )
+    cliente_weaviate = conectar_weaviate(cfg.weaviate_url, cfg.weaviate_api_key)
     mongo = MongoClient(cfg.mongodb_uri)
     checkpointer = MongoDBSaver(mongo, db_name=cfg.mongodb_db)
     dep = Dependencias(

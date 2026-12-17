@@ -15,6 +15,10 @@ resource "google_cloud_run_v2_service" "litellm" {
         name  = "GOOGLE_CLOUD_PROJECT"
         value = var.proyecto
       }
+      env {
+        name  = "OPIK_WORKSPACE"
+        value = var.opik_workspace
+      }
       dynamic "env" {
         for_each = {
           LITELLM_MASTER_KEY = "litellm-master-key", ANTHROPIC_API_KEY = "anthropic-api-key",
