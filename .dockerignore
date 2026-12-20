@@ -6,3 +6,5 @@ infra
 apigee
 .env
 __pycache__
+web/node_modules
+web/dist

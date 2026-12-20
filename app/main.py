@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
@@ -119,6 +122,12 @@ def crear_app(cfg: Config | None = None) -> FastAPI:
         if not estado.values:
             raise HTTPException(status_code=404, detail="Conversación inexistente")
         return {"conversacion_id": conversacion_id, "historial": estado.values.get("historial", [])}
+
+    # Interfaz web (Vue 3 + TypeScript), compilada en web/dist. Se monta al final para que
+    # las rutas de la API tengan prioridad. Sin compilar, la API funciona igual.
+    web = Path(os.getenv("WEB_DIR", str(Path(__file__).resolve().parent.parent / "web" / "dist")))
+    if web.is_dir():
+        app.mount("/", StaticFiles(directory=web, html=True), name="web")
 
     return app
 

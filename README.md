@@ -10,6 +10,8 @@ como lo pide un puesto de **Backend de IA y Plataforma Cloud**.
 > (garantías) y del Título Preliminar del Código Civil, tomadas de la BACN el 17/12/2026.
 > No son el texto oficial. No contiene datos de clientes reales.
 
+![Interfaz: la respuesta llega en vivo con las etapas de los agentes y las fuentes citadas](docs/interfaz.png)
+
 ## Arquitectura
 
 ```
@@ -40,12 +42,17 @@ Claude Desktop / Code ──MCP──> Cloud Run: servidor FastMCP ──> Gmail
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m pytest --cov                     # 46 pruebas, cobertura 98 %
+python -m pytest --cov                     # 47 pruebas, cobertura 98 %
 python -m evaluacion.evaluar --minimo 0.9  # golden set jurídico
 uvicorn app.main:app --reload              # MODO=simulado por defecto
 curl -N -X POST localhost:8000/v1/consultas/stream -H 'X-Tenant-Id: despacho-demo' \
      -H 'Content-Type: application/json' -d '{"consulta":"Redactá un escrito de amparo"}'
 ```
+
+Interfaz web (Vue 3 + TypeScript): `cd web && npm ci && npm run build`, y uvicorn la sirve en
+`http://localhost:8000/`. Para desarrollarla con recarga: `npm run dev` (Vite reenvía la API).
+La respuesta llega por SSE con `fetch` y un lector propio (`web/src/sse.ts`), porque
+`EventSource` no admite POST.
 
 El modo simulado usa un LLM determinista y RAG en memoria. Su supervisor decide por palabras
 clave y confunde "mi nota" con un pedido de redacción: la métrica `borrador_cuando_corresponde`
@@ -70,5 +77,6 @@ Con servicios reales: `cp .env.example .env`, completar claves, `docker compose 
 
 Probado: pruebas unitarias e integración en memoria, servidor API y MCP levantados por HTTP,
 apigeelint, `terraform validate`. **No probado todavía contra servicios reales** (Weaviate,
-MongoDB, LiteLLM, Opik, Apigee, Google Cloud): ver `GUIA-DESPLIEGUE.md`. Falta una interfaz
-web (BFF con sesión y SSO).
+MongoDB, LiteLLM, Opik, Apigee, Google Cloud): ver `GUIA-DESPLIEGUE.md`. La interfaz web
+elige el despacho a mano para la demo; falta el inicio de sesión SSO con un BFF que guarde
+el token y ponga el despacho desde el claim.

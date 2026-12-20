@@ -73,3 +73,16 @@ def test_validacion_de_entrada(cliente):
     assert cliente.post("/v1/consultas", json={"consulta": "x"}, headers=CABECERA).status_code == 422
     r = cliente.post("/v1/consultas", json={"consulta": "amparo", "conversacion_id": "../../etc"}, headers=CABECERA)
     assert r.status_code == 422
+
+
+def test_interfaz_web_servida_sin_tapar_la_api(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.config import Config
+    from app.main import crear_app
+
+    (tmp_path / "index.html").write_text("<h1>Asistente jurídico</h1>", encoding="utf-8")
+    monkeypatch.setenv("WEB_DIR", str(tmp_path))
+    with TestClient(crear_app(Config(entorno="dev", modo="simulado"))) as c:
+        assert "Asistente jurídico" in c.get("/").text
+        assert c.get("/salud").json()["estado"] == "ok"
