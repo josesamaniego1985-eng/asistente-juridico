@@ -17,11 +17,11 @@
    ```
    cd infra
    terraform init -backend-config="bucket=PROYECTO-tfstate" -backend-config="prefix=asistente-juridico/dev"
-   terraform apply -var-file=entornos/dev.tfvars -target=google_secret_manager_secret.externos -target=google_secret_manager_secret_version.litellm_master_key -target=google_artifact_registry_repository.imagenes
+   terraform apply -var-file=entornos/dev.tfvars -target=google_secret_manager_secret.externos -target=google_secret_manager_secret.bff -target=google_secret_manager_secret_version.litellm_master_key -target=google_artifact_registry_repository.imagenes
    ```
 7. Cargar los valores (pega el valor y Enter, después Ctrl+D):
-   `for s in anthropic-api-key openai-api-key mongodb-uri weaviate-api-key opik-api-key; do echo "== $s"; gcloud secrets versions add $s --data-file=-; done`
-   Si no tenés clave de OpenAI u Opik, escribí `sin-clave`.
+   `for s in anthropic-api-key openai-api-key mongodb-uri weaviate-api-key opik-api-key oidc-client-secret; do echo "== $s"; gcloud secrets versions add $s --data-file=-; done`
+   Si no tenés clave de OpenAI u Opik, escribí `sin-clave`. En `oidc-client-secret` escribí `pendiente` (se completa en el paso 13).
 8. Todo lo demás: `terraform apply -var-file=entornos/dev.tfvars` y `cd ..`
 9. Imágenes y despliegue: `bash scripts/desplegar_dev.sh PROYECTO` (al final muestra `/salud` en verde).
 10. Cargar la normativa en Weaviate:
@@ -38,6 +38,12 @@
      -H 'X-Tenant-Id: despacho-demo' -H 'Content-Type: application/json' -d '{"consulta":"¿Qué garantía protege mis datos en un registro?"}'
    ```
 12. Golden set contra lo desplegado: `python -m evaluacion.evaluar --url "$URL" --token "$(gcloud auth print-identity-token)" --minimo 0.9`
+13. Inicio de sesión con Google (SSO del BFF):
+   1. En la consola: **APIs y servicios → Pantalla de consentimiento de OAuth**: tipo Externo, en modo de prueba, y agregar tu correo como usuario de prueba.
+   2. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**. URI de redirección autorizado: la URL del BFF (la muestra `desplegar_dev.sh` al final) + `/auth/callback`.
+   3. Guardar el secreto: `gcloud secrets versions add oidc-client-secret --data-file=-` (pegar el secreto del cliente, Enter, Ctrl+D).
+   4. En `infra/entornos/dev.tfvars` completar `oidc_client_id` y `despachos_por_dominio = "tu-correo@gmail.com=despacho-demo"` (solo esas cuentas entran).
+   5. `cd infra && terraform apply -var-file=entornos/dev.tfvars && cd ..` y abrir la URL del BFF: pide iniciar sesión con Google y después muestra el asistente.
 
 PRE y PRO se repiten con su propio proyecto y tfvars. Los nombres de modelos de `litellm/config.yaml` se ajustan a los vigentes de cada proveedor.
 

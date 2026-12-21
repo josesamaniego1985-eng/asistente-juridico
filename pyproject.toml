@@ -9,7 +9,7 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"
 
 [tool.coverage.run]
-source = ["app", "mcp_server"]
+source = ["app", "mcp_server", "bff"]
 omit = ["app/dependencias.py"]  # modo real: se prueba en PRE contra servicios reales
 
 [tool.coverage.report]

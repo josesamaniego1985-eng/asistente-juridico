@@ -31,11 +31,13 @@ jobs:
           gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
           docker build -t "$R/asistente-api:${GITHUB_SHA::12}" . && docker push "$R/asistente-api:${GITHUB_SHA::12}"
           docker build -t "$R/mcp-correo:${GITHUB_SHA::12}" -f Dockerfile.mcp . && docker push "$R/mcp-correo:${GITHUB_SHA::12}"
+          docker build -t "$R/asistente-bff:${GITHUB_SHA::12}" -f Dockerfile.bff . && docker push "$R/asistente-bff:${GITHUB_SHA::12}"
           echo "R=$R" >> "$GITHUB_ENV"
       - name: Desplegar en Cloud Run
         run: |
           gcloud run deploy "asistente-api-$E" --image "$R/asistente-api:${GITHUB_SHA::12}" --region "$REGION" --project "$PROYECTO" --quiet
           gcloud run deploy "mcp-correo-$E" --image "$R/mcp-correo:${GITHUB_SHA::12}" --region "$REGION" --project "$PROYECTO" --quiet
+          gcloud run deploy "asistente-bff-$E" --image "$R/asistente-bff:${GITHUB_SHA::12}" --region "$REGION" --project "$PROYECTO" --quiet
       - name: Pruebas de humo
         run: |
           URL=$(gcloud run services describe "asistente-api-$E" --region "$REGION" --project "$PROYECTO" --format 'value(status.url)')

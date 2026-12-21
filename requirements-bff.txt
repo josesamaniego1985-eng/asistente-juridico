@@ -1,0 +1,6 @@
+fastapi>=0.120
+uvicorn[standard]>=0.38
+httpx>=0.28
+authlib>=1.6
+itsdangerous>=2.2
+pymongo>=4.13

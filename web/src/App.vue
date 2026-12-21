@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref } from "vue";
+import { nextTick, onMounted, reactive, ref } from "vue";
 import { consultarEnVivo, type EventoSSE } from "./sse";
 
 interface Fuente {
@@ -30,8 +30,33 @@ const EJEMPLOS = [
   "Redactá un escrito de amparo por un acto ilegítimo",
 ];
 
-// En la demo el despacho se elige a mano. En producción lo pone Apigee desde el token (BFF).
+interface Usuario {
+  usuario: string;
+  nombre: string;
+  despacho: string;
+}
+
+// Con BFF: la sesión vive en el servidor y el despacho sale del inicio de sesión.
+// Sin BFF (API sola, para desarrollo): el despacho se elige a mano.
+const modo = ref<"cargando" | "bff" | "login" | "directo">("cargando");
+const usuario = ref<Usuario | null>(null);
 const despacho = ref("despacho-demo");
+
+onMounted(async () => {
+  const r = await fetch("/auth/me", { credentials: "same-origin" });
+  if (r.ok) {
+    usuario.value = (await r.json()) as Usuario;
+    despacho.value = usuario.value.despacho;
+    modo.value = "bff";
+  } else {
+    modo.value = r.status === 401 ? "login" : "directo";
+  }
+});
+
+async function cerrarSesion() {
+  await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });
+  window.location.reload();
+}
 const consulta = ref("");
 const turnos = reactive<Turno[]>([]);
 const conversacionId = ref<string | null>(null);
@@ -74,10 +99,11 @@ async function enviar(texto = consulta.value) {
   turnos.push({ pregunta, respuesta: "", etapas: [], fuentes: [], borrador: null, estado: "pensando" });
   const turno = turnos[turnos.length - 1];
   try {
+    const conBff = modo.value === "bff";
     await consultarEnVivo(
-      "/v1/consultas/stream",
+      conBff ? "/api/v1/consultas/stream" : "/v1/consultas/stream",
       { consulta: pregunta, ...(conversacionId.value ? { conversacion_id: conversacionId.value } : {}) },
-      { "X-Tenant-Id": despacho.value },
+      conBff ? { "X-BFF": "1" } : { "X-Tenant-Id": despacho.value },
       (e) => {
         aplicar(turno, e);
         nextTick(() => lista.value?.scrollTo({ top: lista.value.scrollHeight }));
@@ -105,16 +131,26 @@ function nuevaConversacion() {
         <h1>Asistente jurídico</h1>
         <p class="sub">Demo de portafolio · normativa paraguaya pública (fichas de resumen de la BACN)</p>
       </div>
-      <div class="controles">
-        <label>
+      <div v-if="modo === 'bff' || modo === 'directo'" class="controles">
+        <div v-if="usuario" class="usuario">
+          <strong>{{ usuario.nombre || usuario.usuario }}</strong>
+          <span>{{ usuario.despacho }}</span>
+        </div>
+        <label v-else>
           Despacho
           <input v-model="despacho" :disabled="ocupado" aria-label="Despacho" />
         </label>
         <button class="secundario" :disabled="ocupado" @click="nuevaConversacion">Nueva conversación</button>
+        <button v-if="usuario" class="secundario" @click="cerrarSesion">Salir</button>
       </div>
     </header>
 
-    <main ref="lista">
+    <section v-if="modo === 'login'" class="login">
+      <p>Ingresá con la cuenta de tu despacho para usar el asistente.</p>
+      <a class="boton" href="/auth/login">Iniciar sesión</a>
+    </section>
+
+    <main v-else-if="modo !== 'cargando'" ref="lista">
       <section v-if="turnos.length === 0" class="vacio">
         <p>Hacé una consulta. La respuesta llega en vivo, con las etapas de los agentes y las fuentes citadas.</p>
         <div class="ejemplos">
@@ -149,7 +185,7 @@ function nuevaConversacion() {
       </article>
     </main>
 
-    <form class="entrada" @submit.prevent="enviar()">
+    <form v-if="modo === 'bff' || modo === 'directo'" class="entrada" @submit.prevent="enviar()">
       <textarea
         v-model="consulta"
         rows="2"
@@ -204,5 +240,9 @@ main { flex: 1; overflow-y: auto; padding: 16px 0; }
 .fuentes a { color: var(--acento); }
 .entrada { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--borde); }
 .entrada textarea { flex: 1; resize: none; }
+.usuario { display: flex; flex-direction: column; font-size: 13px; text-align: right; }
+.usuario span { color: var(--suave); font-size: 12px; }
+.login { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--suave); }
+a.boton { background: var(--acento); color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
 .aviso { font-size: 12px; color: var(--suave); margin: 6px 0 14px; }
 </style>

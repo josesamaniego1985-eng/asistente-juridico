@@ -1,5 +1,6 @@
 -r requirements.txt
 -r requirements-mcp.txt
+-r requirements-bff.txt
 pytest>=8.4
 pytest-asyncio>=1.2
 pytest-cov>=7.0

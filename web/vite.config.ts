@@ -8,6 +8,8 @@ export default defineConfig({
     proxy: {
       "/v1": "http://localhost:8080",
       "/salud": "http://localhost:8080",
+      "/api": "http://localhost:8000",
+      "/auth": "http://localhost:8000",
     },
   },
 });

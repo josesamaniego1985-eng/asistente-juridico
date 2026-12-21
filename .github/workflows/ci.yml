@@ -88,6 +88,7 @@ jobs:
         run: |
           docker build -t api:ci .
           docker build -t mcp:ci -f Dockerfile.mcp .
+          docker build -t bff:ci -f Dockerfile.bff .
       - name: Humo API
         run: |
           docker run -d --name api -p 8000:8080 -e ENTORNO=dev -e MODO=simulado api:ci
@@ -95,6 +96,15 @@ jobs:
           curl -fsS -X POST localhost:8000/v1/consultas -H 'X-Tenant-Id: despacho-demo' \
             -H 'Content-Type: application/json' -d '{"consulta":"hábeas data"}' | grep -q "art. 135"
           curl -fsS localhost:8000/ | grep -q "Asistente jurídico"
+      - name: Humo BFF (sesión, reenvío y streaming contra la API)
+        run: |
+          docker run -d --name bff --network host -e LOGIN_SIMULADO=true -e API_URL=http://localhost:8000 -e PORT=8001 bff:ci
+          for i in $(seq 1 20); do curl -fsS localhost:8001/salud && break; sleep 1; done
+          curl -fsS localhost:8001/ | grep -q "Asistente jurídico"
+          curl -fsS -c /tmp/c -o /dev/null localhost:8001/auth/login
+          curl -fsS -b /tmp/c localhost:8001/auth/me | grep -q despacho-demo
+          curl -fsS -N -b /tmp/c -X POST localhost:8001/api/v1/consultas/stream -H 'X-BFF: 1' \
+            -H 'Content-Type: application/json' -d '{"consulta":"hábeas data"}' | grep -q "event: fin"
       - name: Humo MCP
         run: |
           docker run -d --name mcp -p 8090:8080 mcp:ci

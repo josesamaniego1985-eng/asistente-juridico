@@ -60,3 +60,27 @@ variable "opik_workspace" {
   type        = string
   default     = ""
 }
+
+variable "oidc_discovery" {
+  description = "URL de descubrimiento OIDC del proveedor de identidad (p. ej. https://accounts.google.com/.well-known/openid-configuration)"
+  type        = string
+  default     = "https://accounts.google.com/.well-known/openid-configuration"
+}
+
+variable "oidc_client_id" {
+  description = "Client ID de la aplicación OIDC del BFF. El secreto va en Secret Manager (oidc-client-secret)."
+  type        = string
+  default     = ""
+}
+
+variable "despachos_por_dominio" {
+  description = "Pares dominio=despacho o correo=despacho, separados por comas, para proveedores que no emiten el claim tenant"
+  type        = string
+  default     = ""
+}
+
+variable "bff_upstream_url" {
+  description = "URL de Apigee para el BFF. Vacía = el BFF llama directo a la API (solo DEV)."
+  type        = string
+  default     = ""
+}
