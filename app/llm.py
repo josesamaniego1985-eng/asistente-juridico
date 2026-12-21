@@ -64,9 +64,26 @@ class GatewaySimulado:
     def __init__(self) -> None:
         self.llamadas: list[tuple[str, Mensajes]] = []
 
+    # Frases de estilo burocrático que el revisor simulado sabe simplificar.
+    BUROCRATICAS = {
+        "por medio del presente": ("por este escrito", "Fórmula de relleno: se puede decir más simple."),
+        "en el día de la fecha": ("hoy", "Redundante."),
+        "a los efectos de": ("para", "Locución larga para una preposición simple."),
+        "en virtud de lo expuesto": ("por eso", "Conector extenso."),
+    }
+
     def _responder(self, mensajes: Mensajes, modelo: str) -> str:
         self.llamadas.append((modelo, mensajes))
         sistema, usuario = mensajes[0]["content"], mensajes[-1]["content"]
+        if sistema.startswith("Sos un revisor editorial"):
+            import json
+
+            sugerencias = []
+            for frase, (cambio, motivo) in self.BUROCRATICAS.items():
+                m = re.search(re.escape(frase), usuario, re.I)
+                if m:
+                    sugerencias.append({"fragmento": m.group(0), "sugerencia": cambio, "motivo": motivo})
+            return json.dumps(sugerencias, ensure_ascii=False)
         if sistema.startswith("Sos el supervisor"):
             if "Fichas recuperadas: 0" in usuario and "Investigación hecha: no" in usuario:
                 return '{"siguiente": "investigar"}'

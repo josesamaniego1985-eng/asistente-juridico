@@ -118,6 +118,39 @@ async function enviar(texto = consulta.value) {
   }
 }
 
+// ---------- Revisión editorial ----------
+interface Revision {
+  citas: { cita: string; estado: string; titulo: string | null; url: string | null }[];
+  observaciones: { tipo: string; detalle: string }[];
+  sugerencias: { fragmento: string; sugerencia: string; motivo: string }[];
+}
+
+const pestana = ref<"consultas" | "revision">("consultas");
+const escrito = ref("");
+const revision = ref<Revision | null>(null);
+const errorRevision = ref("");
+
+async function revisarEscrito() {
+  if (escrito.value.trim().length < 20 || ocupado.value) return;
+  ocupado.value = true;
+  errorRevision.value = "";
+  revision.value = null;
+  const conBff = modo.value === "bff";
+  try {
+    const r = await fetch(conBff ? "/api/v1/revisiones" : "/v1/revisiones", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(conBff ? { "X-BFF": "1" } : { "X-Tenant-Id": despacho.value }) },
+      body: JSON.stringify({ texto: escrito.value }),
+    });
+    if (!r.ok) throw new Error(r.status === 403 ? "Despacho no habilitado" : `Error ${r.status}`);
+    revision.value = (await r.json()) as Revision;
+  } catch (err) {
+    errorRevision.value = err instanceof Error ? err.message : "Error de red";
+  } finally {
+    ocupado.value = false;
+  }
+}
+
 function nuevaConversacion() {
   turnos.splice(0);
   conversacionId.value = null;
@@ -150,7 +183,43 @@ function nuevaConversacion() {
       <a class="boton" href="/auth/login">Iniciar sesión</a>
     </section>
 
-    <main v-else-if="modo !== 'cargando'" ref="lista">
+    <nav v-if="modo === 'bff' || modo === 'directo'" class="pestanas">
+      <button :class="{ activa: pestana === 'consultas' }" @click="pestana = 'consultas'">Consultas</button>
+      <button :class="{ activa: pestana === 'revision' }" @click="pestana = 'revision'">Revisión editorial</button>
+    </nav>
+
+    <main v-if="pestana === 'revision' && (modo === 'bff' || modo === 'directo')" class="revision">
+      <p class="sub">Pegá un escrito. Se verifican las citas contra la base normativa y se marcan problemas de redacción.</p>
+      <textarea v-model="escrito" rows="9" maxlength="20000" placeholder="Señor Juez: …" aria-label="Escrito a revisar" />
+      <button :disabled="ocupado || escrito.trim().length < 20" @click="revisarEscrito">Revisar</button>
+      <p v-if="errorRevision" class="error">{{ errorRevision }}</p>
+      <template v-if="revision">
+        <h2>Citas normativas</h2>
+        <p v-if="!revision.citas.length" class="sub">No se encontraron citas de artículos.</p>
+        <ul class="lista">
+          <li v-for="c in revision.citas" :key="c.cita">
+            <span :class="['estado', c.estado === 'verificada' ? 'ok' : 'alerta']">{{ c.estado }}</span>
+            <a v-if="c.url" :href="c.url" target="_blank" rel="noopener">{{ c.cita }}</a>
+            <span v-else>{{ c.cita }}</span>
+            <span v-if="c.titulo" class="sub"> · {{ c.titulo }}</span>
+          </li>
+        </ul>
+        <h2>Observaciones</h2>
+        <p v-if="!revision.observaciones.length" class="sub">Sin observaciones.</p>
+        <ul class="lista">
+          <li v-for="(o, i) in revision.observaciones" :key="i"><strong>{{ o.tipo }}:</strong> {{ o.detalle }}</li>
+        </ul>
+        <h2>Sugerencias de estilo</h2>
+        <p v-if="!revision.sugerencias.length" class="sub">Sin sugerencias.</p>
+        <ul class="lista">
+          <li v-for="(s, i) in revision.sugerencias" :key="i">
+            <del>{{ s.fragmento }}</del> → <ins>{{ s.sugerencia }}</ins> <span class="sub">({{ s.motivo }})</span>
+          </li>
+        </ul>
+      </template>
+    </main>
+
+    <main v-else-if="modo !== 'cargando' && modo !== 'login'" ref="lista">
       <section v-if="turnos.length === 0" class="vacio">
         <p>Hacé una consulta. La respuesta llega en vivo, con las etapas de los agentes y las fuentes citadas.</p>
         <div class="ejemplos">
@@ -185,7 +254,7 @@ function nuevaConversacion() {
       </article>
     </main>
 
-    <form v-if="modo === 'bff' || modo === 'directo'" class="entrada" @submit.prevent="enviar()">
+    <form v-if="pestana === 'consultas' && (modo === 'bff' || modo === 'directo')" class="entrada" @submit.prevent="enviar()">
       <textarea
         v-model="consulta"
         rows="2"
@@ -244,5 +313,17 @@ main { flex: 1; overflow-y: auto; padding: 16px 0; }
 .usuario span { color: var(--suave); font-size: 12px; }
 .login { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--suave); }
 a.boton { background: var(--acento); color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
+.pestanas { display: flex; gap: 4px; padding-top: 12px; }
+.pestanas button { background: transparent; color: var(--suave); border-radius: 8px 8px 0 0; }
+.pestanas button.activa { color: var(--acento); font-weight: 600; border-bottom: 2px solid var(--acento); }
+.revision { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.revision > button { align-self: flex-start; }
+.revision h2 { font-size: 16px; margin: 12px 0 0; }
+.lista { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.estado { font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-right: 6px; }
+.estado.ok { background: #dafbe1; color: #1a7f37; }
+.estado.alerta { background: #fff1c2; color: #8a5a00; }
+del { color: #b42318; }
+ins { color: #1a7f37; text-decoration: none; font-weight: 600; }
 .aviso { font-size: 12px; color: var(--suave); margin: 6px 0 14px; }
 </style>

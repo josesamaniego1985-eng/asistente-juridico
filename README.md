@@ -12,6 +12,8 @@ como lo pide un puesto de **Backend de IA y Plataforma Cloud**.
 
 ![Interfaz: la respuesta llega en vivo con las etapas de los agentes y las fuentes citadas](docs/interfaz.png)
 
+![Revisión editorial: citas verificadas contra la base, observaciones y sugerencias de estilo](docs/revision.png)
+
 ## Arquitectura
 
 ```
@@ -29,6 +31,7 @@ Claude Desktop / Code ──MCP──> Cloud Run: servidor FastMCP ──> Gmail
 | Pieza | Dónde | Qué demuestra |
 |---|---|---|
 | Interfaz y SSO | `web/`, `bff/` | Vue 3 + TypeScript con la respuesta en vivo, etapas y fuentes. BFF con Authlib: inicio de sesión OIDC (código + PKCE), sesión guardada en el servidor (cookie HttpOnly con un id opaco), despacho tomado de la identidad y nunca del navegador, cabecera anti-CSRF, reenvío del streaming SSE a Apigee con el ID token. |
+| Revisión editorial | `app/revision.py`, `POST /v1/revisiones` | Segundo asistente: revisa un escrito antes de la firma. Verifica cada cita (norma y artículo) contra la base normativa y marca las que no encuentra para verificar a mano, señala datos pendientes, oraciones largas y mayúsculas, y suma sugerencias de estilo del LLM que solo se aceptan si el fragmento existe en el texto. |
 | Agentes | `app/agentes/grafo.py` | LangGraph con supervisor (modelo rápido) e investigador y redactor (modelo principal). La decisión del LLM se valida con reglas: nunca responde sin investigar, sin bucles, tope de pasos. |
 | API y streaming | `app/main.py` | FastAPI con SSE (`etapa`, `fuentes`, `token`, `fin`), validación de entrada, control de acceso multi-tenant. |
 | RAG | `app/retriever.py`, `scripts/cargar_normativa.py` | Weaviate con multi-tenancy nativo (normativa pública + documentos de cada despacho) y búsqueda híbrida BM25 + vectores. |
@@ -46,7 +49,7 @@ Claude Desktop / Code ──MCP──> Cloud Run: servidor FastMCP ──> Gmail
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m pytest --cov                     # 56 pruebas, cobertura 98 %
+python -m pytest --cov                     # 61 pruebas, cobertura 98 %
 python -m evaluacion.evaluar --minimo 0.9  # golden set jurídico
 uvicorn app.main:app --reload              # MODO=simulado por defecto
 curl -N -X POST localhost:8000/v1/consultas/stream -H 'X-Tenant-Id: despacho-demo' \

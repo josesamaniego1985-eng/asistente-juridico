@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 CARPETA = Path(__file__).resolve().parent.parent / "prompts"
-OBLIGATORIOS = ("supervisor", "investigador", "redactor", "respuesta")
+OBLIGATORIOS = ("supervisor", "investigador", "redactor", "respuesta", "revisor")
 
 
 @dataclass(frozen=True)
@@ -22,6 +22,7 @@ class Prompts:
     investigador: str
     redactor: str
     respuesta: str
+    revisor: str
 
 
 def cargar_prompts(entorno: str, carpeta: Path = CARPETA) -> Prompts:
@@ -38,4 +39,5 @@ def cargar_prompts(entorno: str, carpeta: Path = CARPETA) -> Prompts:
         investigador=investigador,
         redactor=datos["redactor"],
         respuesta=datos["respuesta"],
+        revisor=datos["revisor"],
     )

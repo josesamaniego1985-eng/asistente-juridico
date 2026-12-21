@@ -22,8 +22,14 @@ from sse_starlette.sse import EventSourceResponse
 from app.agentes.grafo import construir_grafo
 from app.config import Config
 from app.dependencias import crear_dependencias
+from app.retriever import cargar_fichas
+from app.revision import revisar
 
 log = logging.getLogger("asistente")
+
+
+class Revision(BaseModel):
+    texto: str = Field(min_length=20, max_length=20000)
 
 
 class Consulta(BaseModel):
@@ -57,6 +63,7 @@ def crear_app(cfg: Config | None = None) -> FastAPI:
         dep, checkpointer, recursos = crear_dependencias(cfg)
         app.state.cfg, app.state.dep = cfg, dep
         app.state.grafo = construir_grafo(dep, checkpointer)
+        app.state.fichas = cargar_fichas()  # catálogo para verificar citas en la revisión editorial
         yield
         for r in recursos:
             r.close()
@@ -115,6 +122,11 @@ def crear_app(cfg: Config | None = None) -> FastAPI:
                 yield {"event": "error", "data": json.dumps({"detalle": "Error interno"})}
 
         return EventSourceResponse(eventos())
+
+    @app.post("/v1/revisiones")
+    async def revisar_escrito(cuerpo: Revision, request: Request, tenant: str = Depends(tenant_actual)):
+        dep = request.app.state.dep
+        return await revisar(cuerpo.texto, dep.gateway, dep.prompts, request.app.state.fichas, dep.modelo_rapido)
 
     @app.get("/v1/conversaciones/{conversacion_id}")
     async def historial(conversacion_id: str, request: Request, tenant: str = Depends(tenant_actual)):
